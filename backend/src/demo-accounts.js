@@ -41,7 +41,10 @@ export async function ensureTestAccounts(ctx) {
     const today = localDate(now);
     const rx = db.insert('prescriptions', { id: newId(), patientId: patient.id, issuedDate: today, startDate: today,
       nextVisitDate: shiftDate(today, 30), sourceNote: 'Đơn giả lập để kiểm thử', status: 'ACTIVE',
-      items: [{ id: newId(), drugNameRaw: 'Thuốc mẫu', unitsPerDose: 1, unit: 'viên', slots: ['MORNING', 'EVENING'] }],
+      items: [
+        { id: newId(), drugNameRaw: 'Metformin', unitsPerDose: 1, unit: 'viên', slots: ['MORNING', 'EVENING'], times: { MORNING: '07:00', EVENING: '19:00' } },
+        { id: newId(), drugNameRaw: 'Sitagliptin', unitsPerDose: 1, unit: 'viên', slots: ['MORNING'], times: { MORNING: '07:00' } },
+      ],
       warnings: [], confirmedAt: createdAt, createdAt, updatedAt: createdAt });
     generateDoses(ctx, rx, patient, now);
     ensurePrescriptionVisit(ctx, rx);
