@@ -42,8 +42,8 @@ export async function ensureTestAccounts(ctx) {
     const rx = db.insert('prescriptions', { id: newId(), patientId: patient.id, issuedDate: today, startDate: today,
       nextVisitDate: shiftDate(today, 30), sourceNote: 'Đơn giả lập để kiểm thử', status: 'ACTIVE',
       items: [
-        { id: newId(), drugNameRaw: 'Metformin', unitsPerDose: 1, unit: 'viên', slots: ['MORNING', 'EVENING'], times: { MORNING: '07:00', EVENING: '19:00' } },
-        { id: newId(), drugNameRaw: 'Sitagliptin', unitsPerDose: 1, unit: 'viên', slots: ['MORNING'], times: { MORNING: '07:00' } },
+        { id: newId(), drugId: '10000000-0000-4000-8000-000000000001', drugNameRaw: 'Glucophage 500mg', unitsPerDose: 1, unit: 'viên', slots: ['MORNING', 'EVENING'], times: { MORNING: '07:00', EVENING: '19:00' } },
+        { id: newId(), drugId: '6f1c2a10-0011-4a01-9a01-000000000011', drugNameRaw: 'Januvia 100mg', unitsPerDose: 1, unit: 'viên', slots: ['MORNING'], times: { MORNING: '07:00' } },
       ],
       warnings: [], confirmedAt: createdAt, createdAt, updatedAt: createdAt });
     generateDoses(ctx, rx, patient, now);
