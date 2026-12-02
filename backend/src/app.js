@@ -31,7 +31,12 @@ export async function createApp(options = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
-    res.set({ 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'SAMEORIGIN',
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer',
+    });
     const origin = req.get('origin');
     // Browsers also send Origin on same-origin POSTs when the web app is served by this server.
     if (origin && origin !== `${req.protocol}://${req.get('host')}`) {

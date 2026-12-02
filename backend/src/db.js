@@ -67,33 +67,56 @@ export function openDatabase(filename) {
       sql.exec('COMMIT');
     } catch (error) { sql.exec('ROLLBACK'); throw error; }
   }
+  if (!sql.prepare('SELECT version FROM schemaMigrations WHERE version = 4').get()) {
+    sql.exec('BEGIN IMMEDIATE');
+    try {
+      sql.exec(`
+        CREATE INDEX IF NOT EXISTS doses_status_idx ON doses(json_extract(data, '$.status'));
+        CREATE INDEX IF NOT EXISTS alerts_dedup_idx ON alerts(json_extract(data, '$.dedupKey'));
+        CREATE INDEX IF NOT EXISTS prescriptions_status_idx ON prescriptions(json_extract(data, '$.status'));
+      `);
+      sql.prepare('INSERT OR IGNORE INTO schemaMigrations VALUES (4, ?)').run(new Date().toISOString());
+      sql.exec('COMMIT');
+    } catch (error) { sql.exec('ROLLBACK'); throw error; }
+  }
   function tableName(name) {
     if (!TABLES.includes(name)) throw new Error('Unknown collection');
     return name;
   }
+  const stmts = new Map();
+  const stmt = text => {
+    let cached = stmts.get(text);
+    if (!cached) {
+      cached = sql.prepare(text);
+      stmts.set(text, cached);
+    }
+    return cached;
+  };
   const db = {
     get(table, id) {
-      const row = sql.prepare(`SELECT data FROM ${tableName(table)} WHERE id = ?`).get(id);
+      const row = stmt(`SELECT data FROM ${tableName(table)} WHERE id = ?`).get(id);
       return row ? JSON.parse(row.data) : undefined;
     },
     list(table, filters = {}) {
       const clauses = [], values = [];
       for (const [key, value] of Object.entries(filters)) {
         if (!/^[A-Za-z][A-Za-z0-9]*$/.test(key)) throw new Error('Invalid filter key');
-        clauses.push(key === 'patientId' && PATIENT_TABLES.includes(table) ? 'patientId IS ?' : `json_extract(data, '$.${key}') IS ?`);
+        const col = key === 'patientId' && PATIENT_TABLES.includes(table) ? 'patientId' : `json_extract(data, '$.${key}')`;
+        // Use '=' for non-null filters so SQLite utilizes expression indexes.
+        clauses.push(value === null || value === undefined ? `${col} IS ?` : `${col} = ?`);
         values.push(typeof value === 'boolean' ? Number(value) : value);
       }
-      return sql.prepare(`SELECT data FROM ${tableName(table)}${clauses.length ? ` WHERE ${clauses.join(' AND ')}` : ''}`).all(...values).map(row => JSON.parse(row.data));
+      return stmt(`SELECT data FROM ${tableName(table)}${clauses.length ? ` WHERE ${clauses.join(' AND ')}` : ''}`).all(...values).map(row => JSON.parse(row.data));
     },
     insert(table, record) {
-      sql.prepare(`INSERT INTO ${tableName(table)} (id, data) VALUES (?, ?)`).run(record.id, JSON.stringify(record));
+      stmt(`INSERT INTO ${tableName(table)} (id, data) VALUES (?, ?)`).run(record.id, JSON.stringify(record));
       return structuredClone(record);
     },
     update(table, id, patch) {
       const current = db.get(table, id);
       if (!current) throw new Error(`Missing ${table} record`);
       const record = { ...current, ...patch, id };
-      sql.prepare(`UPDATE ${tableName(table)} SET data = ? WHERE id = ?`).run(JSON.stringify(record), id);
+      stmt(`UPDATE ${tableName(table)} SET data = ? WHERE id = ?`).run(JSON.stringify(record), id);
       return structuredClone(record);
     },
     transaction(fn) {
@@ -107,15 +130,18 @@ export function openDatabase(filename) {
       } catch (error) { sql.exec('ROLLBACK'); throw error; }
     },
     seedDrugs(pairs) {
-      const currentCount = sql.prepare('SELECT COUNT(*) AS n FROM drugs').get().n;
+      const currentCount = stmt('SELECT COUNT(*) AS n FROM drugs').get().n;
       if (currentCount >= pairs.length) return 0;
-      const stmt = sql.prepare('INSERT OR REPLACE INTO drugs (id, data) VALUES (?, ?)');
+      const insertDrug = stmt('INSERT OR REPLACE INTO drugs (id, data) VALUES (?, ?)');
       return db.transaction(() => {
-        for (const [id, json] of pairs) stmt.run(id, json);
+        for (const [id, json] of pairs) insertDrug.run(id, json);
         return pairs.length - currentCount;
       });
     },
-    close: () => sql.close(),
+    close: () => {
+      stmts.clear();
+      sql.close();
+    },
   };
   return db;
 }

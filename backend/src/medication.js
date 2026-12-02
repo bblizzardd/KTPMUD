@@ -129,6 +129,8 @@ function emitAlert(ctx, alert) {
   ctx.events?.emit?.('alert', alert);
 }
 
+const openDoses = (ctx) => [...ctx.db.list('doses', { status: 'SCHEDULED' }), ...ctx.db.list('doses', { status: 'PENDING' })];
+
 /** Apply the fixed window to outstanding schedules; retain recorded history. */
 export function applyMedicationTimingPolicy(ctx) {
   ctx.db.transaction(() => {
@@ -137,8 +139,8 @@ export function applyMedicationTimingPolicy(ctx) {
       ctx.db.update('patients', patient.id, { missedThresholdMinutes: DOSE_WINDOW_MINUTES });
       systemAudit(ctx, patient.id, 'MEDICATION_TIMING_POLICY_UPDATED', 'Patient', patient.id, 'Đúng giờ ±60 phút; bỏ lỡ sau giờ hẹn 60 phút.');
     }
-    for (const dose of ctx.db.list('doses')) {
-      if (dose.lastConfirmationId || !['SCHEDULED', 'PENDING'].includes(dose.status)) continue;
+    for (const dose of openDoses(ctx)) {
+      if (dose.lastConfirmationId) continue;
       const deadlineAt = new Date(Date.parse(dose.scheduledAt) + WINDOW_MS).toISOString();
       if (dose.deadlineAt === deadlineAt) continue;
       ctx.db.update('doses', dose.id, { deadlineAt });
@@ -175,8 +177,8 @@ export function tickMedication(ctx) {
         systemAudit(ctx, prescription.patientId, 'PRESCRIPTION_EXPIRED', 'Prescription', prescription.id);
       }
     }
-    for (const dose of ctx.db.list('doses')) {
-      if (dose.lastConfirmationId || !['SCHEDULED', 'PENDING'].includes(dose.status)) continue;
+    for (const dose of openDoses(ctx)) {
+      if (dose.lastConfirmationId) continue;
       const scheduledMs = Date.parse(dose.scheduledAt);
       if (nowMs < scheduledMs) continue;
       if (dose.status === 'SCHEDULED') {
