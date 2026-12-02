@@ -42,7 +42,7 @@ Mô phỏng thời gian bật mặc định khi chạy local với database lưu
 - Sinh cữ theo từng dòng thuốc, từng buổi và từng ngày; scheduler chuyển trạng thái, phát cảnh báo bỏ lỡ một lần và nhắc tái khám.
 - Xác nhận PATIENT/DELEGATE, xác nhận muộn/offline, lịch sử đính chính bất biến. SQLite trigger chặn sửa/xóa confirmation và audit ngay cả khi truy cập qua lớp lưu trữ.
 - Thống kê 7/30/90 ngày; xét nghiệm, lịch hẹn, cảnh báo đã đọc/chưa đọc, audit có phân trang.
-- Báo cáo PDF tiếng Việt 30/60/90 ngày qua hàng đợi lưu trong database; tải file yêu cầu JWT và quyền trên hồ sơ.
+- Báo cáo PDF tiếng Việt 7/30/90 ngày qua hàng đợi lưu trong database; tải file yêu cầu JWT và quyền trên hồ sơ.
 - WebSocket chỉ gửi cảnh báo thuộc người chăm sóc đã xác thực. REST là nguồn để lấy lại cảnh báo sau khi mất kết nối.
 
 ## Quy ước nghiệp vụ đã chọn

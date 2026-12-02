@@ -434,7 +434,7 @@ test('invalid fields, impossible dates and query parameters return structured va
     ['POST', `${root}/prescriptions`, prescription({ items: [{ drugNameRaw: 'A', unitsPerDose: -1, slots: ['MORNING'] }] })],
     ['POST', `${root}/lab-results`, { testType: 'HBA1C', value: -1, unit: '%', testedDate: DATE }],
     ['POST', `${root}/appointments`, { visitDate: '2026-02-30' }],
-    ['POST', `${root}/reports`, { periodDays: 7 }],
+    ['POST', `${root}/reports`, { periodDays: 60 }],
     ['GET', `${root}/doses?from=2026-02-30&to=2026-10-22`],
     ['GET', `${root}/doses?from=2026-10-24&to=2026-10-22`],
     ['GET', `${root}/adherence/summary?days=8`],
@@ -462,6 +462,8 @@ test('clinical records, appointment alerts, PDF download authorization and immut
   await tickClinical(f.ctx);
   await tickClinical(f.ctx);
   assert.equal((await f.ok('GET', `${root}/alerts`, owner.token)).filter(alert => alert.type === 'VISIT_UPCOMING').length, 1);
+  const report7 = await f.ok('POST', `${root}/reports`, owner.token, { periodDays: 7 }, 202);
+  assert.equal(report7.periodDays, 7);
   const report = await f.ok('POST', `${root}/reports`, owner.token, { periodDays: 30 }, 202);
   await f.ok('GET', `/reports/${report.id}`, stranger.token, undefined, 403);
   await tickClinical(f.ctx);

@@ -19,7 +19,7 @@ const appointmentInput = z.object({
   remindDaysBefore: z.number().int().min(0).max(14).default(2),
   note: z.string().trim().max(200).default(''),
 }).strict();
-const reportInput = z.object({ periodDays: z.union([z.literal(30), z.literal(60), z.literal(90)]) }).strict();
+const reportInput = z.object({ periodDays: z.union([z.literal(7), z.literal(30), z.literal(90)]) }).strict();
 const workers = new WeakSet();
 const SYSTEM_ID = '00000000-0000-4000-8000-000000000000';
 

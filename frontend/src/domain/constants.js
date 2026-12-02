@@ -158,6 +158,6 @@ export const DEFAULT_REMINDER_TIMES = SLOTS.map((slot) => ({ slot, time: SLOT_ME
 export const DEFAULT_MISSED_THRESHOLD = 60;
 export const PAIRING_CODE_TTL_MINUTES = 5;
 export const ADHERENCE_PERIODS = [7, 30, 90];
-export const REPORT_PERIODS = [30, 60, 90];
+export const REPORT_PERIODS = [7, 30, 90];
 // Backend nhận xác nhận ngoại tuyến gửi lại trong tối đa 72 giờ, cùng ngày của cữ.
 export const OFFLINE_MAX_AGE_HOURS = 72;

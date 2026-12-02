@@ -11,7 +11,7 @@
   1. Quản lý đa hồ sơ người bệnh, phân quyền 3 vai trò (JWT + refresh token luân phiên) và ghép/thu hồi thiết bị bằng mã 6 số dùng một lần (hiệu lực 5 phút).
   2. Nhập đơn thuốc từ danh mục biệt dược (`drugs.json`), tự động phát hiện cảnh báo trùng hoạt chất, sinh lịch cữ thuốc theo giờ tự chọn trong từng buổi và hỗ trợ tiếp tục đơn sau tái khám.
   3. Nhắc uống thuốc và xác nhận đúng giờ (±60 phút quanh giờ hẹn), hỗ trợ xác nhận hộ, sửa giờ có lưu chuỗi lịch sử đính chính bất biến (append-only), lưu tạm ngoại tuyến và đồng bộ lại khi có mạng.
-  4. Cảnh báo bỏ lỡ thời gian thực qua WebSocket (`/ws/alerts`), ghi nhận chỉ số xét nghiệm, quản lý lịch tái khám và xuất báo cáo PDF tổng hợp kỳ 30, 60 hoặc 90 ngày.
+  4. Cảnh báo bỏ lỡ thời gian thực qua WebSocket (`/ws/alerts`), ghi nhận chỉ số xét nghiệm, quản lý lịch tái khám và xuất báo cáo PDF tổng hợp kỳ 7, 30 hoặc 90 ngày.
   5. Nhật ký thao tác bất biến (Audit Trail) ghi nhận mọi hành động và hỗ trợ lọc, tra cứu chi tiết.
 - **Demo trực tuyến:** https://antam-test.onrender.com/ *(triển khai trên Render gói Free — lần mở đầu sau khi server ngủ có thể chờ khoảng 30–60 giây để khởi động lại; video demo 3–5 phút sẽ bổ sung ở Tuần 14).*
 
@@ -89,7 +89,7 @@ Khi chạy cục bộ (`NODE_ENV` khác `production`), hệ thống tự tạo s
 2. *Kịch bản 2 — Bỏ lỡ cữ thuốc, cảnh báo thời gian thực & xác nhận hộ / sửa giờ:* Tại màn hình Người chăm sóc, bấm **Skip quá giờ** trên bảng mô phỏng để tua qua hạn +60 phút của cữ chưa uống → chuông cảnh báo WebSocket phát trên giao diện Người chăm sóc và thiết bị người được ủy quyền → mở **Lịch cữ thuốc**, bấm **Xác nhận hộ** hoặc **Sửa giờ → Lưu** → kiểm tra bản ghi được lưu trong **Lịch sử sửa giờ** và **Nhật ký thao tác**.
 3. *Kịch bản 3 — Thêm đơn thuốc & phát hiện trùng hoạt chất:* Vào **Đơn thuốc → Thêm đơn thuốc**, chọn 2 biệt dược chứa cùng hoạt chất (ví dụ `Panfor SR 500mg` và `DH-Metglu 850` từ danh sách gợi ý), nhập ngày kê, ngày bắt đầu, ngày tái khám và giờ uống → bấm **Lưu nháp và xem lại** → hệ thống hiển thị cảnh báo trùng hoạt chất metformin → **Xác nhận đơn** để thay thế đơn cũ và hủy các cữ tương lai chưa diễn ra của đơn cũ.
 4. *Kịch bản 4 — Tiếp tục đơn sau tái khám & ghi chỉ số xét nghiệm:* Mở chi tiết đơn hiện hành, chọn **Tiếp tục đơn sau tái khám** và nhập ngày hẹn mới để nối tiếp lịch cữ thuốc; vào **Chỉ số & tái khám** để ghi nhận kết quả xét nghiệm và theo dõi nhắc lịch tái khám.
-5. *Kịch bản 5 — Tạo báo cáo PDF & tra cứu Nhật ký thao tác:* Vào **Báo cáo**, chọn kỳ 30/60/90 ngày → bấm **Tạo báo cáo** → chọn **Xem** hoặc **Tải PDF**; vào **Nhật ký thao tác** lọc theo người thực hiện hoặc loại thao tác để kiểm tra toàn bộ lịch sử bất biến.
+5. *Kịch bản 5 — Tạo báo cáo PDF & tra cứu Nhật ký thao tác:* Vào **Báo cáo**, chọn kỳ 7/30/90 ngày → bấm **Tạo báo cáo** → chọn **Xem** hoặc **Tải PDF**; vào **Nhật ký thao tác** lọc theo người thực hiện hoặc loại thao tác để kiểm tra toàn bộ lịch sử bất biến.
 
 ## 5. Hướng phát triển Tuần 11–15
 

@@ -471,5 +471,5 @@ components:
 #   Prescription: supersededBy, createdAt, updatedAt.
 #   DeviceToken (POST /devices/pair): deviceId, patientId, ownerAlias, expiresAt; request nhận deviceName.
 #   AuditLog list: query actionType, actorRole, status, q; mỗi dòng có actorRole, actorLabel.
-#   ReportJob: periodDays nhận 30/60/90 (FR-20).
+#   ReportJob: periodDays nhận 7/30/90 (FR-20).
 #   /health trả thêm devTools (boolean).
