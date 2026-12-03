@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isNativeApp } from './api/serverConfig.js';
 import { AppProvider, useApp } from './app/AppContext.jsx';
 import { navigate, ROUTES, useRoute } from './app/router.js';
 import { startClockSync } from './app/clock.js';
@@ -79,7 +80,7 @@ function Root() {
     document.title = title ? `${title} · An Tâm` : 'An Tâm — Theo dõi điều trị ĐTĐ type 2';
   }, [route.path, route.segments]);
 
-  const isApp = route.query.surface === 'app' || route.path === ROUTES.device;
+  const isApp = isNativeApp() || route.query.surface === 'app' || route.path === ROUTES.device;
   if (route.path === ROUTES.device && (route.query.pairing === '1' || route.query.phone)) return <DeviceStandalone route={route} />;
   if (!session) return <AuthPage mode={route.path === ROUTES.register ? 'register' : 'login'} surface={isApp ? 'app' : 'web'} initialRole={route.query.role || (route.path === ROUTES.patient ? 'PATIENT' : undefined)} />;
   if (caregiverError) return <FullPageStatus error={caregiverError} onRetry={reloadCaregiver} onLogout={logout} />;

@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getMe } from '../api/caregiver.js';
 import { getSession } from '../api/http.js';
+import { getWsUrl } from '../api/serverConfig.js';
 
 export function useAlertSocket({ enabled, onAlert, onReconnect }) {
   const [status, setStatus] = useState('connecting');
@@ -32,7 +33,7 @@ export function useAlertSocket({ enabled, onAlert, onReconnect }) {
       const token = getSession()?.accessToken;
       if (!token || stopped) return;
       setStatus('connecting');
-      const url = `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws/alerts`;
+      const url = getWsUrl();
       socket = new WebSocket(url);
       socket.addEventListener('open', () => socket.send(JSON.stringify({ type: 'authenticate', token })));
       socket.addEventListener('message', (event) => {

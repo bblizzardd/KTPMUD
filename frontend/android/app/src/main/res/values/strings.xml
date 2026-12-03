@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">An Tâm</string>
+    <string name="title_activity_main">An Tâm</string>
+    <string name="package_name">vn.antam.app</string>
+    <string name="custom_url_scheme">vn.antam.app</string>
+</resources>

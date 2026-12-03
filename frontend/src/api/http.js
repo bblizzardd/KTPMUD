@@ -3,14 +3,20 @@
 // thì tự đổi bằng refresh token một lần rồi gửi lại yêu cầu.
 
 import { ApiError, NETWORK_ERROR, localizeIssue, normalizeField } from './errors.js';
+import { getApiBase, isNativeApp } from './serverConfig.js';
 
 export const API_BASE = '/api/v1';
 const SESSION_KEY = 'antam.v1.session';
 const listeners = new Set();
 
+function sessionStore() {
+  if (isNativeApp() && typeof localStorage !== 'undefined') return localStorage;
+  return typeof sessionStorage !== 'undefined' ? sessionStorage : null;
+}
+
 function readSession() {
   try {
-    const raw = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+    const raw = JSON.parse(sessionStore()?.getItem(SESSION_KEY) || 'null');
     return raw?.accessToken && raw?.refreshToken ? raw : null;
   } catch {
     return null;
@@ -24,8 +30,9 @@ function writeSession(next, refreshed = false) {
   if (!refreshed) sessionGeneration++;
   session = next;
   try {
-    if (next) sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
-    else sessionStorage.removeItem(SESSION_KEY);
+    const store = sessionStore();
+    if (next) store?.setItem(SESSION_KEY, JSON.stringify(next));
+    else store?.removeItem(SESSION_KEY);
   } catch {
     // Trình duyệt chặn lưu trữ: phiên vẫn dùng được trong bộ nhớ.
   }
@@ -85,7 +92,7 @@ function refreshTokens() {
 
 async function send(path, { method = 'GET', body, token } = {}) {
   try {
-    return await fetch(`${API_BASE}${path}`, {
+    return await fetch(`${getApiBase()}${path}`, {
       method,
       headers: {
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
@@ -137,7 +144,7 @@ export async function request(path, { method = 'GET', body, auth = 'caregiver', 
 export async function fetchHealth() {
   let response;
   try {
-    response = await fetch(`${API_BASE}/runtime`, { cache: 'no-store' });
+    response = await fetch(`${getApiBase()}/runtime`, { cache: 'no-store' });
   } catch {
     throw new ApiError(0, NETWORK_ERROR, 'Không kết nối được máy chủ An Tâm.');
   }

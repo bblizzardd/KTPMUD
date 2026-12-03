@@ -10,3 +10,8 @@ test-results/
 .pnpm-store/
 docs/GIAI_THICH_CODE.md
 docs/GIAI_THICH_SO_DO.md
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/local.properties
+frontend/android/.idea/

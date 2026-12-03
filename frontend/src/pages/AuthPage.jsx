@@ -1,12 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { clock, subscribeClock } from '../app/clock.js';
-import { ArrowRight, Eye, EyeOff, HeartPulse, Pill, ShieldCheck, Smartphone, Users } from 'lucide-react';
+import { clock, subscribeClock, syncClock } from '../app/clock.js';
+import { ArrowRight, Eye, EyeOff, HeartPulse, Pill, Server, ShieldCheck, Smartphone, Users } from 'lucide-react';
 import * as api from '../api/caregiver.js';
 import { fieldError } from '../api/errors.js';
+import { getServerOrigin, isNativeApp, normalizeServerOrigin, SERVER_PRESETS, setServerOrigin } from '../api/serverConfig.js';
 import { isEmail } from '../domain/rules.js';
 import { useApp } from '../app/AppContext.jsx';
 import { href, navigate, ROUTES } from '../app/router.js';
-import { Callout, Field, Segmented, Spinner, Toasts } from '../components/ui.jsx';
+import { Badge, Callout, Field, Segmented, Spinner, Toasts } from '../components/ui.jsx';
 
 // Gợi ý tài khoản demo chỉ khi build có VITE_DEMO_ACCOUNT="email:mật khẩu" (xem README).
 const DEMO_ACCOUNT = (() => {
@@ -46,6 +47,35 @@ export default function AuthPage({ mode = 'login', surface = 'web', initialRole 
     || window.matchMedia('(max-width: 640px), (max-width: 940px) and (max-height: 480px)').matches);
   const roleLabel = { PATIENT: 'bệnh nhân', CAREGIVER: 'người chăm sóc', DELEGATE: 'người được ủy quyền' }[role];
   const testAccounts = useSyncExternalStore(subscribeClock, clock.testAccounts);
+  const nativeApp = isNativeApp();
+  const serverReachable = useSyncExternalStore(subscribeClock, clock.reachable);
+  const [serverInput, setServerInput] = useState(() => getServerOrigin());
+  const [serverError, setServerError] = useState('');
+  const [serverChecking, setServerChecking] = useState(false);
+
+  async function applyServer(raw) {
+    if (serverChecking) return;
+    setServerError('');
+    let nextOrigin;
+    try {
+      nextOrigin = setServerOrigin(raw);
+    } catch (err) {
+      setServerError(err.message);
+      return;
+    }
+    setServerInput(nextOrigin);
+    setServerChecking(true);
+    try {
+      await syncClock();
+      if (clock.reachable()) {
+        toast({ title: 'Đã kết nối máy chủ', message: nextOrigin });
+      } else {
+        setServerError(`Chưa kết nối được tới ${nextOrigin}. Kiểm tra server đã bật hoặc cùng Wi-Fi chưa.`);
+      }
+    } finally {
+      setServerChecking(false);
+    }
+  }
 
   function chooseRole(next) {
     setRole(next);
@@ -119,10 +149,12 @@ export default function AuthPage({ mode = 'login', surface = 'web', initialRole 
           <div className="welcome-heading">
             <span className="welcome-logo"><Pill size={38} aria-hidden="true" /></span>
             <h1><span className="welcome-prefix">Chào mừng đến với </span>An Tâm</h1>
-            <div className="auth-surfaces" aria-label="Chọn giao diện">
-              <a href={href(ROUTES.login, { surface: 'web', role })} aria-label="Giao diện web" aria-current={surface === 'web' ? 'page' : undefined}><span className="surface-prefix">Giao diện </span>web</a>
-              <a href={href(ROUTES.login, { surface: 'app', role })} aria-label="Giao diện app" aria-current={surface === 'app' ? 'page' : undefined}><span className="surface-prefix">Giao diện </span>app</a>
-            </div>
+            {!nativeApp && (
+              <div className="auth-surfaces" aria-label="Chọn giao diện">
+                <a href={href(ROUTES.login, { surface: 'web', role })} aria-label="Giao diện web" aria-current={surface === 'web' ? 'page' : undefined}><span className="surface-prefix">Giao diện </span>web</a>
+                <a href={href(ROUTES.login, { surface: 'app', role })} aria-label="Giao diện app" aria-current={surface === 'app' ? 'page' : undefined}><span className="surface-prefix">Giao diện </span>app</a>
+              </div>
+            )}
           </div>
           <p className="role-prompt">Chọn vai trò</p>
           <div className="role-options">
@@ -214,6 +246,69 @@ export default function AuthPage({ mode = 'login', surface = 'web', initialRole 
               <a href={href(ROUTES.device, { pairing: '1', surface })}>Ghép thiết bị bằng mã 6 số <ArrowRight size={14} aria-hidden="true" /></a>
             </span>
           </div>
+          {nativeApp && (
+            <details className="caregiver-auth" open={!serverReachable}>
+              <summary className="row between" style={{ cursor: 'pointer', listStyle: 'none', gap: 8, alignItems: 'center' }}>
+                <span className="row" style={{ gap: 8, alignItems: 'center', fontWeight: 700, fontSize: 13 }}>
+                  <Server size={16} aria-hidden="true" />
+                  Máy chủ: <code style={{ fontWeight: 600 }}>{getServerOrigin()}</code>
+                </span>
+                <Badge tone={serverReachable ? 'success' : 'danger'} dot>
+                  {serverReachable ? 'Đã kết nối' : 'Chưa kết nối'}
+                </Badge>
+              </summary>
+              <div className="stack" style={{ marginTop: 12, gap: 10 }}>
+                <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  {SERVER_PRESETS.map((preset) => (
+                    <button
+                      key={preset.url}
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={serverChecking}
+                      onClick={() => applyServer(preset.url)}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+                <form
+                  className="stack"
+                  style={{ gap: 8 }}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    try {
+                      normalizeServerOrigin(serverInput);
+                    } catch (err) {
+                      setServerError(err.message);
+                      return;
+                    }
+                    applyServer(serverInput);
+                  }}
+                  noValidate
+                >
+                  <Field
+                    label="Địa chỉ máy chủ (LAN / Cloud)"
+                    htmlFor="server-origin-input"
+                    hint="Ví dụ LAN: http://192.168.1.10:8081 hoặc Render: https://antam-test.onrender.com"
+                    error={serverError}
+                  >
+                    <input
+                      id="server-origin-input"
+                      className="input"
+                      type="url"
+                      inputMode="url"
+                      placeholder="http://192.168.1.10:8081"
+                      value={serverInput}
+                      onChange={(e) => { setServerInput(e.target.value); setServerError(''); }}
+                    />
+                  </Field>
+                  <button type="submit" className="btn btn-primary" disabled={serverChecking}>
+                    {serverChecking && <Spinner />} Lưu & kết nối
+                  </button>
+                </form>
+              </div>
+            </details>
+          )}
         </div>
       </main>
       <Toasts />

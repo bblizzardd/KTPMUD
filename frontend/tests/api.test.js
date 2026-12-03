@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { clearSession, getSession, onSessionChange, request, setTokens } from '../src/api/http.js';
+import { DEFAULT_NATIVE_SERVER, getApiBase, getWsUrl, normalizeServerOrigin, setServerOrigin } from '../src/api/serverConfig.js';
 import { fieldError, isNetworkError } from '../src/api/errors.js';
 import { login, toPrescriptionInput } from '../src/api/caregiver.js';
 import { ACCOUNT_SESSION, listTodayDoses } from '../src/api/device.js';
@@ -183,4 +184,53 @@ test('yêu cầu của phiên cũ không được gửi lại bằng tài khoả
   assert.equal(calls.length, 1);
   assert.equal(getSession().accountId, 'c');
   clearSession();
+});
+
+test('serverConfig: normalizeServerOrigin chuẩn hóa URL và từ chối scheme không hợp lệ', () => {
+  assert.equal(normalizeServerOrigin('  http://192.168.1.10:8081/api/v1/  '), 'http://192.168.1.10:8081');
+  assert.equal(normalizeServerOrigin('https://antam-test.onrender.com/'), 'https://antam-test.onrender.com');
+  assert.equal(normalizeServerOrigin('   '), '');
+  assert.throws(() => normalizeServerOrigin('ftp://example.com'), /http:\/\/ hoặc https:\/\//);
+  assert.throws(() => normalizeServerOrigin('not-a-url'), /http:\/\/ hoặc https:\/\//);
+});
+
+test('serverConfig: giữ đường dẫn tương đối trên web và dùng origin cấu hình trên native Capacitor', () => {
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const previousLocal = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const store = new Map();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k) => store.get(k) ?? null,
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    },
+  });
+  try {
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: { location: { protocol: 'http:', host: '127.0.0.1:5173' } },
+    });
+    assert.equal(getApiBase(), '/api/v1');
+    assert.equal(getWsUrl(), 'ws://127.0.0.1:5173/ws/alerts');
+
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: {
+        location: { protocol: 'http:', host: 'localhost' },
+        Capacitor: { isNativePlatform: () => true },
+      },
+    });
+    assert.equal(getApiBase(), `${DEFAULT_NATIVE_SERVER}/api/v1`);
+    assert.equal(getWsUrl(), 'ws://10.0.2.2:8080/ws/alerts');
+
+    setServerOrigin('https://antam-test.onrender.com/path');
+    assert.equal(getApiBase(), 'https://antam-test.onrender.com/api/v1');
+    assert.equal(getWsUrl(), 'wss://antam-test.onrender.com/ws/alerts');
+  } finally {
+    if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow);
+    else delete globalThis.window;
+    if (previousLocal) Object.defineProperty(globalThis, 'localStorage', previousLocal);
+    else delete globalThis.localStorage;
+  }
 });

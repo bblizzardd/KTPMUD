@@ -11,6 +11,8 @@
     "start:lan": "node scripts/run.mjs lan",
     "dev": "node scripts/run.mjs dev",
     "build": "node scripts/run.mjs build",
+    "android:sync": "npm --prefix frontend run cap:sync",
+    "android:apk": "node scripts/build-apk.mjs",
     "setup": "npm --prefix backend install && npm --prefix frontend install",
     "test": "npm --prefix frontend test && npm --prefix backend test"
   }

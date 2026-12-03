@@ -1,0 +1,9 @@
+{
+  "appId": "vn.antam.app",
+  "appName": "An Tâm",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}
