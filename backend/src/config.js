@@ -33,7 +33,12 @@ export function getConfig(overrides = {}, ephemeral = false) {
     databasePath: process.env.DATABASE_PATH || resolve(dataDir, 'antam.sqlite'),
     reportDir: resolve(dataDir, 'reports'),
     fontPath: process.env.PDF_FONT_PATH || (existsSync('C:/Windows/Fonts/arial.ttf') ? 'C:/Windows/Fonts/arial.ttf' : '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),
-    corsOrigins: (process.env.CORS_ORIGINS || 'http://127.0.0.1:5173,http://localhost:5173,http://localhost,https://localhost,capacitor://localhost').split(',').map(x => x.trim()),
+    corsOrigins: [...new Set([
+      ...(process.env.CORS_ORIGINS || 'http://127.0.0.1:5173,http://localhost:5173').split(',').map(x => x.trim()).filter(Boolean),
+      'http://localhost',
+      'https://localhost',
+      'capacitor://localhost',
+    ])],
     includeLateInRate: process.env.INCLUDE_LATE_IN_RATE === 'true', offlineMaxAgeHours: 72,
     // Built web app served on the same origin as the API (An Tâm v1.0 single-port mode).
     frontendDir: resolve(process.env.FRONTEND_DIST || fileURLToPath(new URL('../../frontend/dist', import.meta.url))),

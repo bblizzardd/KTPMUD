@@ -294,6 +294,22 @@ test('same-origin browser requests pass CORS; foreign origins are still rejected
   assert.equal(foreign.body.code, 'ORIGIN_NOT_ALLOWED');
 });
 
+test('Capacitor app origins remain allowed even when CORS_ORIGINS env var is set', async (t) => {
+  const prev = process.env.CORS_ORIGINS;
+  process.env.CORS_ORIGINS = 'https://antam-test.onrender.com';
+  t.after(() => {
+    if (prev === undefined) delete process.env.CORS_ORIGINS;
+    else process.env.CORS_ORIGINS = prev;
+  });
+  const f = await fixture(t);
+  const capacitor = await fetch(`${f.base}/api/v1/runtime`, { headers: { origin: 'http://localhost' } });
+  assert.equal(capacitor.status, 200);
+  assert.equal(capacitor.headers.get('access-control-allow-origin'), 'http://localhost');
+  const foreign = await f.req('GET', '/runtime', undefined, undefined, { origin: 'http://evil.example' });
+  assert.equal(foreign.status, 403);
+  assert.equal(foreign.body.code, 'ORIGIN_NOT_ALLOWED');
+});
+
 test('built web app is served on the same port; unknown API paths stay JSON 404', async (t) => {
   const web = await mkdtemp(path.join(tmpdir(), 'antam-v1-web-'));
   t.after(() => rm(web, { recursive: true, force: true }));
