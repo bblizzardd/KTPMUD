@@ -1,7 +1,7 @@
 // Quản lý địa chỉ Backend khi chạy trên ứng dụng Android (Capacitor).
 // Trên Web vẫn trả chuỗi rỗng để gọi cùng origin (/api/v1 và /ws/alerts).
 
-export const DEFAULT_NATIVE_SERVER = 'http://10.0.2.2:8080';
+export const DEFAULT_NATIVE_SERVER = 'https://antam-test.onrender.com';
 
 export const SERVER_PRESETS = [
   { label: 'Máy ảo (Local)', url: 'http://10.0.2.2:8080' },

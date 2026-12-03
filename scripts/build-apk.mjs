@@ -33,7 +33,8 @@ const androidHome = findAndroidHome();
 const env = { ...process.env };
 if (javaHome) {
   env.JAVA_HOME = javaHome;
-  env.PATH = `${join(javaHome, 'bin')}${isWin ? ';' : ':'}${env.PATH || ''}`;
+  const pathKey = Object.keys(env).find((k) => k.toLowerCase() === 'path') || 'PATH';
+  env[pathKey] = `${join(javaHome, 'bin')}${isWin ? ';' : ':'}${env[pathKey] || ''}`;
 }
 if (androidHome) {
   env.ANDROID_HOME = androidHome;

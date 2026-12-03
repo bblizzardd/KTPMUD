@@ -222,11 +222,11 @@ test('serverConfig: giữ đường dẫn tương đối trên web và dùng ori
       },
     });
     assert.equal(getApiBase(), `${DEFAULT_NATIVE_SERVER}/api/v1`);
-    assert.equal(getWsUrl(), 'ws://10.0.2.2:8080/ws/alerts');
+    assert.equal(getWsUrl(), `${DEFAULT_NATIVE_SERVER.replace(/^http/, 'ws')}/ws/alerts`);
 
-    setServerOrigin('https://antam-test.onrender.com/path');
-    assert.equal(getApiBase(), 'https://antam-test.onrender.com/api/v1');
-    assert.equal(getWsUrl(), 'wss://antam-test.onrender.com/ws/alerts');
+    setServerOrigin('http://192.168.1.10:8081/path');
+    assert.equal(getApiBase(), 'http://192.168.1.10:8081/api/v1');
+    assert.equal(getWsUrl(), 'ws://192.168.1.10:8081/ws/alerts');
   } finally {
     if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow);
     else delete globalThis.window;
