@@ -7,6 +7,7 @@ import path from 'node:path';
 import { openDatabase } from '../src/db.js';
 import { newId } from '../src/common.js';
 import { tickClinical } from '../src/clinical.js';
+import { drawClinicalReport } from '../src/report-pdf.js';
 
 function fixture(t, config = {}) {
   const db = openDatabase(':memory:');
@@ -73,4 +74,36 @@ test('report failures expose stable code without filesystem or internal errors',
   assert.equal(failed.downloadUrl, null);
   assert.equal(JSON.stringify(failed).includes('/missing/private'), false);
   assert.equal(ctx.db.list('auditLogs').find((log) => log.actionType === 'REPORT_GENERATION_FAILED').status, 'FAILURE');
+});
+
+test('drawClinicalReport renders HbA1c reference range 4,0 – 6,2 %', () => {
+  const texts = [];
+  const doc = {
+    page: { margins: { left: 30, right: 30, top: 30, bottom: 30 }, width: 595, height: 842 },
+    fontSize: () => doc,
+    heightOfString: () => 10,
+    rect: () => ({ lineWidth: () => ({ fillAndStroke: () => {} }) }),
+    fillColor: () => doc,
+    text: (str) => { texts.push(str); return doc; },
+    addPage: () => doc,
+    bufferedPageRange: () => ({ count: 1 }),
+    switchToPage: () => doc,
+  };
+  drawClinicalReport(doc, {
+    patient: { id: 'p-1', alias: 'Bố', birthYear: 1954 },
+    prescription: null,
+    appointments: [],
+    labs: [{ testType: 'HBA1C', value: 6.1, unit: '%', testedDate: '2026-10-20', note: '' }],
+    doses: [],
+    summary: { adherenceRate: 0, totalDoses: 0, taken: 0, lateConfirmed: 0, takenByDelegate: 0, missed: 0 },
+    includeLate: false,
+    fromDate: '2026-10-01',
+    toDate: '2026-10-22',
+    periodDays: 30,
+    exportDate: '2026-10-22',
+  });
+  const hba1cIdx = texts.indexOf('HbA1c');
+  assert.notEqual(hba1cIdx, -1);
+  assert.equal(texts[hba1cIdx + 4], '4,0 – 6,2 %');
+  assert.equal(texts.includes('< 7,0 %'), false);
 });

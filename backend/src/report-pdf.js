@@ -8,7 +8,7 @@ const statusLabels = {
   TAKEN_BY_DELEGATE: 'Xác nhận hộ', LATE_CONFIRMED: 'Xác nhận muộn', MISSED: 'Bỏ lỡ', CANCELLED: 'Đã hủy',
 };
 const labTypes = [
-  ['HBA1C', 'HbA1c', '%', '< 7,0 %'],
+  ['HBA1C', 'HbA1c', '%', '4,0 – 6,2 %'],
   ['FASTING_GLUCOSE', 'Đường huyết lúc đói (FBG)', 'mmol/L', '4,4 – 7,2 mmol/L'],
   ['POSTPRANDIAL_GLUCOSE', 'Đường huyết sau ăn (PPG)', 'mmol/L', '< 10,0 mmol/L'],
   ['OTHER', 'Chỉ số khác', dash, dash],
