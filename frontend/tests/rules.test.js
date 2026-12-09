@@ -308,3 +308,25 @@ test('UC-02: hồ sơ chỉ gồm tên gọi và năm sinh hợp lệ', () => {
   assert.deepEqual(validatePatientInput({ reminderTimes: times }, { partial: true }).map((d) => d.field), ['reminderTimes.NOON']);
   assert.deepEqual(validatePatientInput({ missedThresholdMinutes: 10 }, { partial: true }).map((d) => d.field), ['missedThresholdMinutes']);
 });
+
+test('Kiểm tra đơn vị thuốc và ngưỡng liều dùng (viên vs UI)', () => {
+  const base = {
+    issuedDate: '2026-10-22',
+    startDate: '2026-10-22',
+    nextVisitDate: '2026-11-21',
+    items: [{ drugNameRaw: 'Insulin Mixtard', unitsPerDose: 60, unit: 'UI', slots: ['MORNING'] }]
+  };
+  assert.deepEqual(validatePrescriptionInput(base, { today: '2026-10-22' }), []);
+  assert.deepEqual(
+    validatePrescriptionInput({ ...base, items: [{ ...base.items[0], unitsPerDose: 101 }] }, { today: '2026-10-22' }).map((d) => d.field),
+    ['items[0].unitsPerDose']
+  );
+  assert.deepEqual(
+    validatePrescriptionInput({ ...base, items: [{ ...base.items[0], unit: 'viên' }] }, { today: '2026-10-22' }).map((d) => d.field),
+    ['items[0].unitsPerDose']
+  );
+  assert.deepEqual(
+    validatePrescriptionInput({ ...base, items: [{ ...base.items[0], unitsPerDose: 1, unit: ' ' }] }, { today: '2026-10-22' }).map((d) => d.field),
+    ['items[0].unit']
+  );
+});

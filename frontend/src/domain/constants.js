@@ -105,6 +105,7 @@ export const REPORT_STATUS = {
 };
 
 export const DOSE_QUANTITY_STEP = 0.5;
+export const DOSE_UNITS = ['viên', 'UI', 'gói', 'ống', 'ml'];
 
 // Nhãn tiếng Việt cho Action Type mà Backend ghi vào nhật ký
 export const AUDIT_ACTIONS = {

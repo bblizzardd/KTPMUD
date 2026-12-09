@@ -6,7 +6,7 @@ import { patientKey, useApp } from '../app/AppContext.jsx';
 import { useNow } from '../app/hooks.js';
 import { useQuery } from '../app/query.js';
 import { href, navigate, ROUTES } from '../app/router.js';
-import { DOSE_QUANTITY_STEP, SLOTS, SLOT_META } from '../domain/constants.js';
+import { DOSE_QUANTITY_STEP, DOSE_UNITS, SLOTS, SLOT_META } from '../domain/constants.js';
 import { detectDuplicateIngredients, reminderTimeOf, validatePrescriptionInput } from '../domain/rules.js';
 import { addDays, fmtDateTime, toDateKey } from '../lib/time.js';
 import { Callout, Card, Field, PageHeader, PageStatus, SlotTimeField, Spinner } from '../components/ui.jsx';
@@ -249,19 +249,34 @@ function Editor({ prescriptionId, existing = null, loadError = null }) {
                 <Field label="Tên thuốc" required htmlFor={`rx-drug-${i}`} className="span-2">
                   <DrugAutocomplete inputId={`rx-drug-${i}`} value={item} onChange={(patch) => setItem(i, patch)} error={err(`items[${i}].drugNameRaw`)} />
                 </Field>
-                <Field label={`Mỗi lần uống (${item.unit})`} required htmlFor={`rx-units-${i}`} error={err(`items[${i}].unitsPerDose`)}>
-                  <input
-                    id={`rx-units-${i}`}
-                    className="input"
-                    type="number"
-                    inputMode="decimal"
-                    min={DOSE_QUANTITY_STEP}
-                    max={50}
-                    step={DOSE_QUANTITY_STEP}
-                    value={item.unitsPerDose}
-                    onChange={(e) => setItem(i, { unitsPerDose: e.target.value })}
-                    aria-invalid={Boolean(err(`items[${i}].unitsPerDose`))}
-                  />
+                <Field label="Mỗi lần dùng" required htmlFor={`rx-units-${i}`} error={err(`items[${i}].unitsPerDose`) || err(`items[${i}].unit`)}>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <input
+                      id={`rx-units-${i}`}
+                      className="input"
+                      type="number"
+                      inputMode="decimal"
+                      min={DOSE_QUANTITY_STEP}
+                      max={item.unit === 'UI' ? 100 : 50}
+                      step={DOSE_QUANTITY_STEP}
+                      value={item.unitsPerDose}
+                      onChange={(e) => setItem(i, { unitsPerDose: e.target.value })}
+                      aria-invalid={Boolean(err(`items[${i}].unitsPerDose`))}
+                      style={{ flex: 1, minWidth: 0 }}
+                    />
+                    <select
+                      id={`rx-unit-${i}`}
+                      className="input"
+                      aria-label={`Đơn vị của thuốc ${i + 1}`}
+                      value={item.unit}
+                      onChange={(e) => setItem(i, { unit: e.target.value })}
+                      style={{ width: 'auto', minWidth: 92 }}
+                    >
+                      {(DOSE_UNITS.includes(item.unit) ? DOSE_UNITS : [item.unit, ...DOSE_UNITS]).map((u) => (
+                        <option key={u} value={u}>{u}</option>
+                      ))}
+                    </select>
+                  </div>
                 </Field>
                 <Field label="Buổi uống" required error={err(`items[${i}].slots`)} className="span-2">
                   <div className="chips" role="group" aria-label={`Buổi uống của thuốc ${i + 1}`}>

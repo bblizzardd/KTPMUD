@@ -153,10 +153,13 @@ export function validatePrescriptionInput(input, { forConfirm = false, today = t
     const name = String(item?.drugNameRaw || '').trim();
     if (!name) add(`items[${i}].drugNameRaw`, 'Chưa nhập tên thuốc.');
     else if (name.length > 200) add(`items[${i}].drugNameRaw`, 'Tên thuốc tối đa 200 ký tự.');
+    const unit = item?.unit === undefined ? 'viên' : String(item.unit).trim();
+    if (!unit || unit.length > 50) add(`items[${i}].unit`, 'Chọn đơn vị hợp lệ.');
+    const maxUnits = unit === 'UI' ? 100 : 50;
     const units = Number(item?.unitsPerDose);
     if (units < DOSE_QUANTITY_STEP || !Number.isInteger(units / DOSE_QUANTITY_STEP)) {
       add(`items[${i}].unitsPerDose`, 'Nhập số lượng từ 0,5 trở lên theo bước 0,5.');
-    } else if (units > 50) add(`items[${i}].unitsPerDose`, 'Số lượng mỗi lần quá lớn, hãy kiểm tra lại.');
+    } else if (units > maxUnits) add(`items[${i}].unitsPerDose`, 'Số lượng mỗi lần quá lớn, hãy kiểm tra lại.');
     const slots = Array.isArray(item?.slots) ? item.slots.filter((s) => SLOTS.includes(s)) : [];
     if (slots.length === 0) add(`items[${i}].slots`, 'Chọn ít nhất một buổi uống.');
     for (const slot of slots) {
