@@ -13,15 +13,29 @@
   3. Nhắc uống thuốc và xác nhận đúng giờ (±60 phút quanh giờ hẹn), hỗ trợ xác nhận hộ, sửa giờ có lưu chuỗi lịch sử đính chính bất biến (append-only), lưu tạm ngoại tuyến và đồng bộ lại khi có mạng.
   4. Cảnh báo bỏ lỡ thời gian thực qua WebSocket (`/ws/alerts`), ghi nhận chỉ số xét nghiệm, quản lý lịch tái khám và xuất báo cáo PDF tổng hợp kỳ 7, 30 hoặc 90 ngày.
   5. Nhật ký thao tác bất biến (Audit Trail) ghi nhận mọi hành động và hỗ trợ lọc, tra cứu chi tiết.
-- **Demo trực tuyến:** https://antam-test.onrender.com/ *(triển khai trên Render gói Free — lần mở đầu sau khi server ngủ có thể chờ khoảng 30–60 giây để khởi động lại; video demo 3–5 phút sẽ bổ sung ở Tuần 14).*
+- **Demo trực tuyến:** https://antam-test.onrender.com/ *(triển khai trên Render gói Free — lần mở đầu sau khi server ngủ có thể chờ khoảng 30–60 giây để khởi động lại; video demo 3–5 phút đang hoàn thiện ở Tuần 14).*
+
+### Ảnh chụp giao diện minh họa
+
+| Màn hình Đăng nhập (3 vai trò) | Tổng quan Người chăm sóc |
+| :---: | :---: |
+| ![Đăng nhập](docs/screenshots/01_dang_nhap.png) | ![Tổng quan](docs/screenshots/02_tong_quan.png) |
+
+| Quản lý Đơn thuốc | Lịch cữ thuốc theo ngày |
+| :---: | :---: |
+| ![Đơn thuốc](docs/screenshots/04_don_thuoc.png) | ![Lịch cữ thuốc](docs/screenshots/07_lich_cu_thuoc.png) |
+
+| Xuất Báo cáo PDF (7/30/90 ngày) | Giao diện Bệnh nhân tối giản |
+| :---: | :---: |
+| ![Báo cáo PDF](docs/screenshots/09_bao_cao_pdf.png) | ![Giao diện Bệnh nhân](docs/screenshots/12_giao_dien_benh_nhan.png) |
 
 ## 2. Phạm vi MVP
 
 | Trạng thái | Nội dung |
 |---|---|
-| ✅ Đã làm | Đăng ký/đăng nhập & phân quyền 3 vai trò (Người chăm sóc, Bệnh nhân, Người được ủy quyền); quản lý hồ sơ bệnh nhân; ghép/thu hồi thiết bị bằng mã 6 số; nhập/lưu nháp/xác nhận/thay thế/xóa/gia hạn đơn thuốc; tìm kiếm danh mục thuốc & cảnh báo trùng hoạt chất; sinh lịch cữ thuốc ±60 phút; xác nhận uống thuốc (trực tuyến & lưu hàng đợi ngoại tuyến), xác nhận hộ, sửa giờ có lịch sử đính chính; cảnh báo thời gian thực qua WebSocket; chỉ số xét nghiệm & lịch tái khám; dựng báo cáo PDF tiếng Việt (7/30/90 ngày); nhật ký thao tác bất biến; bộ mô phỏng thời gian kiểm thử cục bộ; 91 kiểm thử tự động (58 backend + 33 frontend) đạt 95,07% line coverage backend và 86,94% line coverage nghiệp vụ frontend; GitHub Actions CI; báo cáo kiểm thử `docs/Test_Report_v1.md` & kiểm thử chạy sạch theo README; rà soát bảo mật (vá CVE `ws` còn 0 lỗ hổng, thêm `X-Frame-Options: SAMEORIGIN`), tối ưu truy vấn SQLite giảm ~91% thời gian quét bộ lập lịch và xuất báo cáo `docs/BaoCao_BaoMat_HieuNang_T13.md`. |
-| 🚧 Đang làm | Bổ sung ảnh chụp màn hình giao diện minh họa vào README nộp bài và chuẩn bị review chéo (Tuần 14). |
-| ⬜ Chưa làm | Review chéo mã nguồn của 1 nhóm khác và xử lý góp ý, quay video demo 3–5 phút (Tuần 14), đóng gói bản cuối `v1.0` cùng slide bảo vệ (Tuần 15). |
+| ✅ Đã làm | Đăng ký/đăng nhập & phân quyền 3 vai trò (Người chăm sóc, Bệnh nhân, Người được ủy quyền); quản lý hồ sơ bệnh nhân; ghép/thu hồi thiết bị bằng mã 6 số; nhập/lưu nháp/xác nhận/thay thế/xóa/gia hạn đơn thuốc với hỗ trợ chọn đơn vị (`viên`, `UI`, `gói`, `ống`, `ml`) và tìm kiếm danh mục `drugs.json` kèm cảnh báo trùng hoạt chất; sinh lịch cữ thuốc ±60 phút; xác nhận uống thuốc (trực tuyến & lưu hàng đợi ngoại tuyến), xác nhận hộ, sửa giờ có lịch sử đính chính; cảnh báo thời gian thực qua WebSocket; chỉ số xét nghiệm & lịch tái khám; dựng báo cáo PDF tiếng Việt (7/30/90 ngày, cập nhật khoảng tham chiếu HbA1c `4,0 – 6,2 %`); nhật ký thao tác bất biến; bộ mô phỏng thời gian kiểm thử; đóng gói ứng dụng Android (`Capacitor 7`) kết nối bản triển khai trực tuyến; **96 kiểm thử tự động** (`60 backend + 36 frontend`) đạt 100% pass & GitHub Actions CI; rà soát bảo mật & tối ưu SQLite (`docs/BaoCao_BaoMat_HieuNang_T13.md`); kiểm thử E2E toàn diện 9 kịch bản (`TC1`–`TC9`) trên `https://antam-test.onrender.com/`; hoàn thiện bộ Hướng dẫn sử dụng người dùng cuối (`docs/HDSD An Tâm V1.0.pdf`, `docs/Huong_Dan_Su_Dung_An_Tam_v1.0.docx`) và 12 ảnh chụp giao diện minh họa. |
+| 🚧 Đang làm | Review chéo mã nguồn của 1 nhóm khác (xử lý góp ý nếu có) và quay video demo 3–5 phút (Tuần 14). |
+| ⬜ Chưa làm | Đóng gói bản cuối (tag `v1.0`), hoàn thiện slide bảo vệ và tổng duyệt demo (Tuần 15). |
 | 🚫 Ngoài phạm vi | Tích hợp trực tiếp hệ thống HIS/EMR bệnh viện thật; thông báo đẩy native Android/iOS (FCM/APNs); kê đơn hoặc tư vấn y khoa tự động bằng AI; lưu trữ dữ liệu bệnh nhân thật. |
 
 ## 3. Kiến trúc & công nghệ
@@ -40,13 +54,13 @@ flowchart LR
 - **Công nghệ & phiên bản:**
   - **Runtime:** Node.js `>= 22.0.0` (sử dụng `node:sqlite`, `node:test`)
   - **Backend (`backend/`):** Express `^5.1.0`, Zod `^4.1.0`, Jose `^6.1.0` (JWT), `ws ^8.18.0`, PDFKit `^0.17.2`
-  - **Frontend (`frontend/`):** React `^19.0.0`, Vite `^6.0.0`, `lucide-react ^0.468.0`
+  - **Frontend (`frontend/`):** React `^19.0.0`, Vite `^6.0.0`, `lucide-react ^0.468.0`, Capacitor `^7.6.11` (hỗ trợ đóng gói Android)
 - **Cấu trúc thư mục chính:**
-  - `backend/` — REST API `/api/v1`, WebSocket `/ws/alerts`, bộ lập lịch, dựng PDF, SQLite, kịch bản seed/reset dữ liệu và 58 kiểm thử backend (`backend/test/`).
-  - `frontend/` — Giao diện Web App & App/điện thoại mô phỏng (`frontend/src/`), cùng 33 kiểm thử frontend (`frontend/tests/`).
+  - `backend/` — REST API `/api/v1`, WebSocket `/ws/alerts`, bộ lập lịch, dựng PDF, SQLite, kịch bản seed/reset dữ liệu và 60 kiểm thử backend (`backend/test/`).
+  - `frontend/` — Giao diện Web App, ứng dụng Android (Capacitor) & điện thoại mô phỏng (`frontend/src/`), cùng 36 kiểm thử frontend (`frontend/tests/`).
   - `shared/` — Quy tắc khung giờ uống thuốc dùng chung giữa frontend và backend (`shared/doseTimes.js`).
   - `scripts/` — Script điều phối chạy đồng bộ (`scripts/run.mjs`).
-  - `docs/` — Tài liệu SRS, đặc tả OpenAPI (`docs/api/openapi.yaml`), sơ đồ C4/UML và hướng dẫn sử dụng chi tiết (`docs/HUONG_DAN_SU_DUNG.md`).
+  - `docs/` — Tài liệu SRS, đặc tả OpenAPI (`docs/api/openapi.yaml`), sơ đồ C4/UML, báo cáo kiểm thử (`docs/Test_Report_v1.md`), báo cáo bảo mật T13 (`docs/BaoCao_BaoMat_HieuNang_T13.md`) và hướng dẫn sử dụng (`docs/HDSD An Tâm V1.0.pdf`, `docs/HUONG_DAN_SU_DUNG.md`).
   - `.github/workflows/ci.yml` — Pipeline GitHub Actions chạy kiểm thử và build tự động.
 
 ## 4. Cài đặt & cách sử dụng
@@ -60,7 +74,7 @@ npm run setup
 # 2. Build giao diện và chạy ứng dụng trên cùng 1 cổng (http://127.0.0.1:8080)
 npm start
 
-# 3. Chạy toàn bộ 91 kiểm thử tự động (33 frontend + 58 backend)
+# 3. Chạy toàn bộ 96 kiểm thử tự động (36 frontend + 60 backend)
 npm test
 ```
 
@@ -98,7 +112,7 @@ Khi chạy cục bộ (`NODE_ENV` khác `production`), hệ thống tự tạo s
 | 11 | Chốt MVP & nền tảng chất lượng | Đóng băng phạm vi MVP; sửa lỗi chặn luồng chính; hoàn thiện `README.md` 6 mục; thiết lập GitHub Actions CI/test cơ bản (Ch.7); lập backlog Tuần 12–15 trên Issue/Project board | `202413994`, `202414357`, `202414408` | MVP chạy theo README; CI xanh; backlog T12–15 có người phụ trách | ✅ |
 | 12 | Kiểm thử & tích hợp | Hoàn thiện unit/integration test cho luồng chính (58 backend + 33 frontend); kiểm thử E2E; chạy thử README trên máy sạch; hoàn thiện Audit Trail/logging (Ch.11); xuất [Test_Report_v1.md](docs/Test_Report_v1.md) | `202413994`, `202414357`, `202414408` | `npm test` chạy 1 lệnh pass 100% (95,07% BE / 86,94% FE coverage); có `docs/Test_Report_v1.md`; luồng chính không lỗi nghiêm trọng | ✅ |
 | 13 | Bảo mật, hiệu năng & đánh giá AI | Rà soát bảo mật (RBAC, input validation, rate limit, vá CVE `ws`, không lộ secret); tối ưu điểm nghẽn SQLite (`tickMedication` 3,53ms → 0,31ms); đánh giá AI & rủi ro (Ch.9–10); xuất [BaoCao_BaoMat_HieuNang_T13.md](docs/BaoCao_BaoMat_HieuNang_T13.md) | `202413994`, `202414408` | 0 lỗ hổng `npm audit`; có số liệu hiệu năng & đánh giá AI trong `docs/BaoCao_BaoMat_HieuNang_T13.md` | ✅ |
-| 14 | Review chéo & hoàn thiện | Peer review mã nguồn 1 nhóm khác (comment trên PR/Issue); sửa theo góp ý; đóng băng code (code freeze); quay video demo 3–5 phút và bổ sung ảnh chụp giao diện | `202414357`, `202414408`, `202413994` | Đã review chéo & xử lý góp ý; có video demo 3–5 phút; code freeze | ⬜ |
+| 14 | Review chéo & hoàn thiện | Đóng băng code trên nhánh `main` (gồm Android Capacitor, chọn đơn vị thuốc, HbA1c `4,0–6,2%`); bổ sung 12 ảnh chụp giao diện & [HDSD An Tâm V1.0.pdf](docs/HDSD%20An%20T%C3%A2m%20V1.0.pdf); hoàn thiện E2E QA (`TC1`–`TC9`); review chéo 1 nhóm khác & quay video demo 3–5 phút | `202414357`, `202414408`, `202413994` | Code freeze (`96/96` test đạt, E2E pass); có ảnh chụp giao diện, HDSD v1.0, review chéo & video demo 3–5 phút | 🚧 |
 | 15 | Nghiệm thu & bảo vệ | Nộp bản cuối (tag `v1.0`); hoàn thiện báo cáo kỹ thuật, slide bảo vệ và bảng Đã làm/Chưa làm; tổng duyệt demo | `202413994`, `202414357`, `202414408` | Bản `v1.0` + README cuối + video + slide; sẵn sàng bảo vệ | ⬜ |
 
 

@@ -2,7 +2,7 @@
 
 - **Case study:** `CS-5` (`dai_thao_duong`) — Hệ thống hỗ trợ người chăm sóc theo dõi điều trị ngoại trú đái tháo đường type 2
 - **Nhóm:** `173820_n01` (`202413994`, `202414357`, `202414408`)
-- **Ngày kiểm thử:** `2026-12-01`
+- **Ngày kiểm thử:** `2026-12-01` (cập nhật bổ sung Tuần 14 ngày `2026-12-16`)
 - **Môi trường kiểm thử:** Node.js `v22.22.1` (Ubuntu Linux), SQLite tích hợp (`node:sqlite`), Google Chrome (kiểm thử E2E trên bản triển khai thực tế)
 - **Lệnh chạy kiểm thử 1 chạm:** `npm test` (đã tích hợp vào GitHub Actions CI tại `.github/workflows/ci.yml`)
 
@@ -14,9 +14,9 @@ Chạy toàn bộ bộ kiểm thử tự động bằng `npm test` (tương ứn
 
 | Phân hệ | Bộ kiểm thử (`node --test`) | Số test | Pass | Fail | Skipped | Thời gian | Trạng thái |
 |---|---|---:|---:|---:|---:|---:|:---:|
-| **Frontend** (`frontend/tests/`) | `rules.test.js`, `api.test.js`, `notificationSound.test.js` | 33 | 33 | 0 | 0 | ~0,19s | ✅ Đạt |
-| **Backend** (`backend/test/`) | `api.test.js`, `clinical.test.js`, `dev-clock.test.js`, `integration-v1.test.js`, `medication.test.js` | 58 | 58 | 0 | 0 | ~8,81s | ✅ Đạt |
-| **Tổng cộng** | **8 tệp kiểm thử (tích hợp + nghiệp vụ)** | **91** | **91** | **0** | **0** | **~9,00s** | **✅ 100% Pass** |
+| **Frontend** (`frontend/tests/`) | `rules.test.js`, `api.test.js`, `notificationSound.test.js` | 36 | 36 | 0 | 0 | ~0,10s | ✅ Đạt |
+| **Backend** (`backend/test/`) | `api.test.js`, `clinical.test.js`, `dev-clock.test.js`, `integration-v1.test.js`, `medication.test.js` | 60 | 60 | 0 | 0 | ~6,51s | ✅ Đạt |
+| **Tổng cộng** | **8 tệp kiểm thử (tích hợp + nghiệp vụ)** | **96** | **96** | **0** | **0** | **~6,61s** | **✅ 100% Pass** |
 
 ### Phạm vi các nhóm ca kiểm thử đã bao phủ
 - **Xác thực, phân quyền & phiên làm việc (`api.test.js`, `integration-v1.test.js`, `frontend/tests/api.test.js`):** đăng ký/đăng nhập 3 vai trò (`CAREGIVER`, `PATIENT`, `DELEGATE`), cô lập dữ liệu giữa các người chăm sóc, rotating refresh token dùng 1 lần (kèm kiểm tra tranh chấp đồng thời), giới hạn tần suất đăng nhập, CORS & kiểm soát origin, ghép/thu hồi thiết bị bằng mã 6 số dùng 1 lần.
@@ -92,6 +92,23 @@ Thực hiện kiểm thử trực tiếp trên Google Chrome ngày `2026-12-01`:
 2. **Trình chặn quảng cáo (uBlock Origin) chặn endpoint `/health` trên trình duyệt thường:** khiến frontend không đọc được cờ `testAccounts` và `devTools`. **Cách sửa:** giữ `/health` cho hạ tầng deploy, đồng thời bổ sung `/api/v1/runtime` ở `backend/src/app.js` và chuyển `fetchHealth()` sang gọi `/api/v1/runtime`.
 3. **Đơn thuốc mẫu của tài khoản demo dùng tên hoạt chất chung:** đã chuẩn hóa trong `backend/src/demo-accounts.js` sang biệt dược có `drugId` hợp lệ trong `drugs.json` (**Glucophage 500mg** và **Januvia 100mg**) để tương thích đầy đủ với tính năng cảnh báo trùng hoạt chất.
 
+### 3.4. Kiểm thử E2E toàn diện 9 kịch bản trên Web Test (`2026-12-04`)
+Kiểm thử toàn bộ luồng nghiệp vụ trực tiếp trên `https://antam-test.onrender.com/` với bộ tài khoản QA tách biệt (`qa.caregiver.20261204@antam.test`, hồ sơ `Bo Test QA`, `qa.patient.20261204@antam.test`, người nhà ủy quyền `Test Nguoi Uy Quyen (QA)` — giữ nguyên hồ sơ mẫu `Bố (mẫu)`):
+
+| Kịch bản | Kết quả | Nội dung kiểm chứng thực tế |
+|---|---|---|
+| **TC1. Đăng ký & đăng nhập Người chăm sóc** | ✅ PASS | Đăng ký tài khoản mới và chuyển hướng vào Tổng quan (`#/tong-quan?surface=web`). |
+| **TC2. Tạo hồ sơ & 4 khung giờ nhắc** | ✅ PASS | Tạo hồ sơ `Bo Test QA` (1952), chỉnh giờ Cữ sáng `07:00 → 07:30`, tải lại trang xác nhận lưu bền vững. |
+| **TC3. Đơn thuốc đầy đủ vòng đời** | ✅ PASS | Lưu nháp 2 thuốc trùng hoạt chất `Metformin`, dùng `Sửa đơn`, thấy cảnh báo trùng hoạt chất, `Xác nhận đơn` sinh `124` cữ, `Tiếp tục đơn sau tái khám` lên `152` cữ, tạo & `Xóa đơn` nháp thứ hai (`DELETE` -> `204`). |
+| **TC4. Mã liên kết 6 số & Giao diện Bệnh nhân** | ✅ PASS | Sinh mã `482825`, đăng ký tài khoản Bệnh nhân, chuyển `Giao diện app` ↔ `Giao diện web`, xác nhận một chạm `XÁC NHẬN ĐÃ UỐNG`, đổi cỡ chữ (`Cỡ chữ rất lớn` ↔ `Cỡ chữ lớn`). |
+| **TC5. Ủy quyền người nhà, Ghép & Thu hồi thiết bị** | ✅ PASS | Sinh mã `395179`, ghép điện thoại ủy quyền, kiểm tra nút `ĐÃ NHẮC` & xác nhận hộ, thực hiện `Thu hồi` thiết bị thành công. |
+| **TC6. Lịch cữ thuốc, Mô phỏng thời gian & Đính chính giờ** | ✅ PASS | Lọc cữ, tua `+15 phút` ×2 kích hoạt cảnh báo `Chưa xác nhận sau 30 phút`, bấm `Đánh dấu đã đọc hết`, bấm `Xác nhận hộ` và `Sửa giờ` (`08:00 → 07:45`) lưu đủ trong `Lịch sử sửa giờ`. |
+| **TC7. Chỉ số xét nghiệm & Lịch tái khám** | ✅ PASS | Nhập `HbA1c = 6,8 %` và `Đường huyết lúc đói = 6,2 mmol/L` (hiển thị bảng + biểu đồ `Xu hướng`), tạo lịch hẹn và bấm `Đã đi khám`. |
+| **TC8. Báo cáo PDF & Nhật ký thao tác** | ✅ PASS | Tạo báo cáo `7 ngày` -> trạng thái `Sẵn sàng` -> mở xem PDF 3 trang (`200 OK`); lọc/tìm kiếm `46` dòng nhật ký thao tác chính xác. |
+| **TC9. Mạng & Console** | ✅ PASS (nhẹ) | **399/400** HTTP request thành công (`200`/`201`/`202`/`204`); có 1 request `GET` refetch trả `404` ngay sau khi `DELETE` đơn nháp trước khi chuyển trang xong (không làm gián đoạn luồng). |
+
+*(Bổ sung kiểm thử đơn vị sau Tuần 12–13: kiểm tra CORS cho origin Capacitor Android, kiểm tra khoảng tham chiếu HbA1c `4,0 – 6,2 %` trong PDF báo cáo, và kiểm tra chọn đơn vị `viên` / `UI` ở frontend.)*
+
 ---
 
 ## 4. Kiểm chứng Audit Trail & Logging (Chương 11)
@@ -102,7 +119,7 @@ Thực hiện kiểm thử trực tiếp trên Google Chrome ngày `2026-12-01`:
 
 ---
 
-## 5. Hạn chế đã biết & kế hoạch Tuần 13–14
+## 5. Hạn chế đã biết & trạng thái Tuần 14–15
 
-- **Quan sát nhẹ trên WebSocket:** Ngay sau khi đăng nhập và chuyển route trên React, console có thể ghi nhận 1 cảnh báo đóng sớm kết nối WebSocket trước khi mount hoàn tất ở trang đích; kết nối chính sau đó hoạt động bình thường.
-- **Kế hoạch tiếp theo:** Tuần 13 thực hiện rà soát bảo mật chuyên sâu, đo hiệu năng tìm thuốc/tải lịch/dựng PDF và xuất báo cáo bảo mật & hiệu năng; Tuần 14 bổ sung ảnh chụp màn hình vào `report/` và quay video demo 3–5 phút.
+- **Quan sát nhẹ trên WebSocket & refetch xóa đơn:** Ngay sau khi đăng nhập và chuyển route trên React, console có thể ghi nhận 1 cảnh báo đóng sớm kết nối WebSocket trước khi mount hoàn tất ở trang đích; tương tự sau khi `DELETE` đơn nháp tại trang chi tiết, React Query có thể phát 1 lượt `GET` trả `404` trước khi chuyển về danh sách đơn (cả hai không ảnh hưởng luồng nghiệp vụ).
+- **Trạng thái hiện tại (Tuần 14):** Đã hoàn thành rà soát bảo mật & tối ưu SQLite Tuần 13 (`docs/BaoCao_BaoMat_HieuNang_T13.md`), bổ sung bộ 12 ảnh chụp màn hình trong `docs/screenshots/`, hoàn thiện HDSD v1.0 (`docs/HDSD An Tâm V1.0.pdf`), kiểm thử E2E 9 kịch bản (`TC1`–`TC9`), và mở rộng bộ test đạt **96/96 pass**. Phần việc còn lại của Tuần 14–15 là review chéo nhóm khác, quay video demo 3–5 phút, hoàn thiện slide bảo vệ và gắn tag phát hành `v1.0`.

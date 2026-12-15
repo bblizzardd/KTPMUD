@@ -1,10 +1,10 @@
 # An Tam V1.0 - Verification
 
 Source: local `dev/` folder, published as `backend/` and `frontend/`.
-Verified on 2026-12-01 with Node.js v22.22.1:
+Verified on 2026-12-16 with Node.js v22.22.1:
 
-- Backend: `npm test` - 58 passed, 0 failed.
-- Frontend: `npm test` - 33 passed, 0 failed.
+- Backend: `npm test` - 60 passed, 0 failed.
+- Frontend: `npm test` - 36 passed, 0 failed.
 - Frontend: `npm run build` - passed.
 
 Run `AnTam.cmd` on Windows. See README.md for setup and demo instructions.
