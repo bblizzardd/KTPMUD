@@ -10,7 +10,7 @@
 |---|---|---|---|
 | Trợ lý lập trình tích hợp IDE (Google / OpenAI) | **Gemini 4 Neon** và **GPT 6 - Astra** | `173820_n01_tv1` (Backend), `173820_n01_tv2` (Frontend), `173820_n01_tv3` (BA / QA) | Tuần 10–15 (`2026-11-10` – `2026-12-20`) |
 
-> **Phạm vi trong sản phẩm (Runtime):** An Tâm v1.0 **không** gọi LLM/AI tạo sinh trong các luồng nghiệp vụ lâm sàng MVP (tính giờ nhắc, ngưỡng `±60 phút`, trạng thái bỏ lỡ, cảnh báo trùng hoạt chất đều dùng luật tất định và tra cứu trực tiếp trên danh mục `backend/src/drugs.json` để loại bỏ rủi ro ảo giác). Phần thiết kế sơ khảo mở rộng OCR ([docs/superpowers/specs/2026-12-08-prescription-ocr-design.md](docs/superpowers/specs/2026-12-08-prescription-ocr-design.md)) được giữ ở mức tài liệu thiết kế tương lai, **chưa tích hợp vào bản nộp `v1.0`**.
+> **Phạm vi trong sản phẩm (Runtime):** An Tâm v1.0 **không** gọi LLM/AI tạo sinh trong các luồng nghiệp vụ lâm sàng MVP (tính giờ nhắc, ngưỡng `±60 phút`, trạng thái bỏ lỡ, cảnh báo trùng hoạt chất đều dùng luật tất định và tra cứu trực tiếp trên danh mục `backend/src/drugs.json` để loại bỏ rủi ro ảo giác). Phần thiết kế sơ khảo mở rộng OCR ([superpowers/specs/2026-12-08-prescription-ocr-design.md](superpowers/specs/2026-12-08-prescription-ocr-design.md)) được giữ ở mức tài liệu thiết kế tương lai, **chưa tích hợp vào bản nộp `v1.0`**.
 
 ---
 

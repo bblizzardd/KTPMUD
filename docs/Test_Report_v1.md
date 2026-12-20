@@ -1,8 +1,8 @@
 # Báo cáo Kiểm thử & Tích hợp v1 (`Test_Report_v1`) — An Tâm v1.0
 
 - **Case study:** `CS-5` (`dai_thao_duong`) — Hệ thống hỗ trợ người chăm sóc theo dõi điều trị ngoại trú đái tháo đường type 2
-- **Nhóm:** `173820_n01` (`202413994`, `202414357`, `202414408`)
-- **Ngày kiểm thử:** `2026-12-01` (cập nhật bổ sung Tuần 14 ngày `2026-12-16`)
+- **Nhóm:** `173820_n01` (`173820_n01_tv1`, `173820_n01_tv2`, `173820_n01_tv3`)
+- **Ngày kiểm thử:** `2026-12-01` (cập nhật bổ sung Tuần 14–15 ngày `2026-12-20`)
 - **Môi trường kiểm thử:** Node.js `v22.22.1` (Ubuntu Linux), SQLite tích hợp (`node:sqlite`), Google Chrome (kiểm thử E2E trên bản triển khai thực tế)
 - **Lệnh chạy kiểm thử 1 chạm:** `npm test` (đã tích hợp vào GitHub Actions CI tại `.github/workflows/ci.yml`)
 
@@ -122,4 +122,4 @@ Kiểm thử toàn bộ luồng nghiệp vụ trực tiếp trên `https://antam
 ## 5. Hạn chế đã biết & trạng thái Tuần 14–15
 
 - **Quan sát nhẹ trên WebSocket & refetch xóa đơn:** Ngay sau khi đăng nhập và chuyển route trên React, console có thể ghi nhận 1 cảnh báo đóng sớm kết nối WebSocket trước khi mount hoàn tất ở trang đích; tương tự sau khi `DELETE` đơn nháp tại trang chi tiết, React Query có thể phát 1 lượt `GET` trả `404` trước khi chuyển về danh sách đơn (cả hai không ảnh hưởng luồng nghiệp vụ).
-- **Trạng thái hiện tại (Tuần 14):** Đã hoàn thành rà soát bảo mật & tối ưu SQLite Tuần 13 (`docs/BaoCao_BaoMat_HieuNang_T13.md`), bổ sung bộ 12 ảnh chụp màn hình trong `docs/screenshots/`, hoàn thiện HDSD v1.0 (`docs/HDSD An Tâm V1.0.pdf`), kiểm thử E2E 9 kịch bản (`TC1`–`TC9`), và mở rộng bộ test đạt **96/96 pass**. Phần việc còn lại của Tuần 14–15 là review chéo nhóm khác, quay video demo 3–5 phút, hoàn thiện slide bảo vệ và gắn tag phát hành `v1.0`.
+- **Trạng thái hoàn thiện (Tuần 15 — `2026-12-20`):** Đã hoàn thành toàn bộ hạng mục nghiệm thu `v1.0`: rà soát bảo mật & tối ưu SQLite ([BaoCao_BaoMat_HieuNang_T13.md](BaoCao_BaoMat_HieuNang_T13.md)), 12 ảnh chụp giao diện (`docs/screenshots/`), Hướng dẫn sử dụng người dùng cuối ([HDSD An Tâm V1.0.pdf](HDSD%20An%20T%C3%A2m%20V1.0.pdf)), kiểm thử E2E 9 kịch bản (`TC1`–`TC9`), mở rộng bộ test đạt **96/96 pass** (`60 backend + 36 frontend`), review chéo Nhóm N05 ([ReviewCheo_N05.md](ReviewCheo_N05.md)), khảo sát dùng thử MVP (`n = 6`, [Survey_MVP_Results.md](Survey_MVP_Results.md)), video demo 3–5 phút, báo cáo cuối kỳ và slide bảo vệ.

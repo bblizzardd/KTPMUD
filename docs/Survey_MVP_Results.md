@@ -2,14 +2,14 @@
 
 - **Trạng thái (cập nhật `20/12/2026`):** **Đã thu thập, làm sạch và tổng hợp xong Đợt 2 — Khảo sát dùng thử sản phẩm MVP (`n = 6` phản hồi độc lập hợp lệ, ẩn danh hoàn toàn tại [`survey_mvp_responses_anonymized.csv`](survey_mvp_responses_anonymized.csv)).**
 - **Làm sạch dữ liệu minh bạch:** Tổng cộng biểu mẫu ghi nhận `7` lượt gửi vào tối `17/12/2026`; nhóm đã chủ động **loại bỏ `1` bản ghi tự kiểm tra biểu mẫu** của thành viên nhóm (`N01`, gửi lúc `21:51:23`) để chỉ thống kê trên **`n = 6` phản hồi độc lập** từ các nhóm khác trong lớp (`R01–R06`).
-- **Khảo sát đầu kỳ (Đợt 1, Tuần 1–6):** Trong `BaoCao_Tuan6.docx`, nhóm đã phỏng vấn trực tiếp **5 người thuộc nhóm đối tượng thật** (3 bệnh nhân đái tháo đường type 2 ngoại trú `BN1–BN3` + 2 người con chăm sóc `C1–C2`) để kiểm chứng **7 giả định (`G1–G7`)** trước khi thiết kế SRS. Tài liệu này báo cáo riêng **Đợt 2 — dùng thử thực tế sản phẩm MVP** trên môi trường triển khai công khai `https://antam-test.onrender.com/`.
+- **Khảo sát đầu kỳ (Đợt 1, Tuần 1–6):** Trong Báo cáo phân tích của nhóm (Mục 1.3), nhóm đã phỏng vấn trực tiếp **5 người thuộc nhóm đối tượng thật** (3 bệnh nhân đái tháo đường type 2 ngoại trú `BN1–BN3` + 2 người con chăm sóc `C1–C2`) để kiểm chứng **7 giả định (`G1–G7`)** trước khi thiết kế SRS. Tài liệu này báo cáo riêng **Đợt 2 — dùng thử thực tế sản phẩm MVP** trên môi trường triển khai công khai `https://antam-test.onrender.com/`.
 
 ---
 
 ## 1. Phương pháp, đối tượng & bảo vệ dữ liệu (Đợt 2 — MVP)
 
 - **Biểu mẫu khảo sát:** Google Form ẩn danh (không thu thập email, họ tên thật, số điện thoại hay hồ sơ bệnh án cá nhân):
-  `https://docs.google.com/forms/d/e/1FAIpQLSfAeqbssxyhNp3OeoQ4VAg3glVK38ThGMKLLDDlpyIz9vsza/viewform`
+  https://docs.google.com/forms/d/e/1FAIpQLSfAeqbssxyhNp30eo0Q4VAq3glVK38ThGMkLLDDlpyIz9vszA/viewform
 - **Thời gian thu thập các phiếu hợp lệ:** Tối `17/12/2026` (`22:16` – `22:49`, UTC+07).
 - **Đối tượng & cách tuyển chọn:** **6 người tham gia độc lập** (`R01–R06`) được tuyển theo mẫu thuận tiện từ các nhóm sinh viên khác trong cùng học phần KTPMUD (đánh giá dùng thử chéo — *peer usability testing* trên sản phẩm chạy thật).
 - **Đặc điểm mẫu (câu hỏi sàng lọc):** **6/6 (100%)** người trả lời cho biết *"Không, gia đình mình không có ai mắc bệnh này"* nên 2 câu hỏi phân nhánh về cách gia đình đang theo dõi thuốc và tình huống quên/uống lặp liều để trống theo đúng logic biểu mẫu.

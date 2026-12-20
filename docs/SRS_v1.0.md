@@ -1,6 +1,6 @@
 # SRS v1.0 — Nội dung trích từ báo cáo tuần 6
 
-Nguồn: `KTPMUD/output/N01-01_Phùng Tuấn Tài_20_Trần Đức Trí_65_Trần Nguyễn Phúc Bình_Tuần 6.docx`. Ngày chuyển định dạng: 20/10/2026.
+Nguồn: bản báo cáo phân tích đầu kỳ Tuần 6 (đã ẩn danh). Ngày chuyển định dạng: 20/10/2026.
 
 **Đây là bản chuyển các bảng đặc tả và ràng buộc có sẵn sang Markdown, không bổ sung yêu cầu hoặc tự hoàn thiện phần còn thiếu.** Nội dung là đặc tả trong báo cáo, chưa đồng nghĩa với chức năng đã triển khai. Hiện trạng ứng dụng xem [README](../README.md); nguồn từng tệp xem [SOURCES.md](SOURCES.md).
 

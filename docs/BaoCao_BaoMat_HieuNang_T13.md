@@ -1,7 +1,7 @@
 # Báo cáo Bảo mật, Hiệu năng & Đánh giá AI (Tuần 13) — An Tâm v1.0
 
 - **Case study:** `CS-5` (`dai_thao_duong`) — Hệ thống hỗ trợ người chăm sóc theo dõi điều trị ngoại trú đái tháo đường type 2
-- **Nhóm:** `173820_n01` (`202413994`, `202414357`, `202414408`)
+- **Nhóm:** `173820_n01` (`173820_n01_tv1`, `173820_n01_tv2`, `173820_n01_tv3`)
 - **Ngày thực hiện:** `2026-12-02`
 - **Môi trường kiểm tra:** Node.js `v22.22.1`, SQLite (`node:sqlite` WAL), Express `^5.1.0`, React `^19.0.0`
 
@@ -34,7 +34,7 @@ Nhóm tiến hành rà soát toàn bộ mã nguồn Backend/Frontend theo 4 nhó
 - **Hành động khắc phục:**
   - Chạy `npm --prefix backend audit fix` để nâng cấp gói `ws` trong `backend/package-lock.json`.
   - Chạy kiểm tra lại `npm --prefix backend audit --omit=dev` và `npm --prefix frontend audit`: **0 lỗ hổng** trên cả hai phân hệ.
-  - Chạy lại toàn bộ `npm test && npm run build`: **91/91** kiểm thử tự động (33 frontend + 58 backend) đạt 100%, không phát sinh lỗi hồi quy.
+  - Chạy lại toàn bộ `npm test && npm run build`: **91/91** kiểm thử tự động (33 frontend + 58 backend) đạt 100% tại mốc Tuần 13 *(đến bản đóng băng Tuần 14–15 mở rộng thành **96/96** ca: 60 backend + 36 frontend, 0 fail)*.
 
 ---
 
@@ -77,12 +77,12 @@ Nhóm tiến hành rà soát toàn bộ mã nguồn Backend/Frontend theo 4 nhó
 
 ### 3.2. Đánh giá công cụ AI hỗ trợ phát triển phần mềm
 - **Công cụ sử dụng:** **Gemini 4 Neon** và **GPT 6 - Astra** (hỗ trợ viết mã nguồn, sinh kiểm thử tự động, rà soát lỗi tích hợp và chuẩn hóa tài liệu).
-- **Quy trình kiểm chứng đầu ra AI:** Mọi đoạn mã hoặc cấu hình do AI đề xuất đều được kiểm soát bằng: (1) rà soát thủ công theo đặc tả OpenAPI/SRS, (2) chạy toàn bộ **91 test tự động** (`npm test`), và (3) kiểm thử E2E trên trình duyệt tại `https://antam-test.onrender.com/`.
+- **Quy trình kiểm chứng đầu ra AI:** Mọi đoạn mã hoặc cấu hình do AI đề xuất đều được kiểm soát bằng: (1) rà soát thủ công theo đặc tả OpenAPI/SRS, (2) chạy toàn bộ kiểm thử tự động (`npm test` — 91/91 tại Tuần 13, 96/96 ở bản đóng băng `v1.0`), và (3) kiểm thử E2E trên trình duyệt tại `https://antam-test.onrender.com/` (chi tiết xem [AI_USAGE.md](AI_USAGE.md)).
 - **Giới hạn & lỗi thực tế do AI/mẫu sinh dữ liệu từng gặp và cách khắc phục:**
   - *Trường hợp 1:* Trong `demo-accounts.js`, cấu hình đơn mẫu ban đầu sử dụng tên hoạt chất chung (`Metformin`, `Sitagliptin`) không gắn `drugId` khiến kiểm tra trùng hoạt chất không phát huy tác dụng; nhóm đã rà lại và chuẩn hóa sang biệt dược thực có trong `drugs.json` (`Glucophage 500mg`, `Januvia 100mg`).
   - *Trường hợp 2:* Khi triển khai lên môi trường Cloud (Render), đồng hồ thiết bị lệch nhẹ so với máy chủ gây lỗi `422 INVALID_TAKEN_AT`; nhóm đã sửa để máy chủ tự ghi mốc giờ khi trực tuyến và bổ sung dung sai `<= 5 giây` cho hàng đợi ngoại tuyến.
 
-### 3.3. Đánh giá rủi ro cho hướng mở rộng module OCR đơn thuốc (dự kiến Tuần 15)
+### 3.3. Đánh giá rủi ro cho hướng mở rộng module OCR đơn thuốc (định hướng sau bản đóng băng `v1.0`)
 - **Mục tiêu dự kiến:** Bổ sung tính năng đọc ảnh đơn thuốc (đơn in và viết tay) ở phần mở rộng để giảm thao tác nhập tay cho người chăm sóc.
 - **Các rủi ro nhận diện & biện pháp giảm thiểu bắt buộc:**
   1. *Nhận diện sai tên thuốc, hàm lượng hoặc buổi uống (đặc biệt chữ viết tay bác sĩ):* bắt buộc áp dụng mô hình **Human-in-the-loop** — kết quả OCR chỉ điền sẵn vào form **Đơn nháp (`DRAFT`)**, kết hợp khớp mờ (fuzzy matching) với `drugs.json` và đánh dấu các dòng độ tin cậy thấp để người chăm sóc đối chiếu trước khi xác nhận.

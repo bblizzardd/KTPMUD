@@ -6,7 +6,7 @@ Ngày đối chiếu: 20/10/2026. Chỉ dùng tài liệu và mã có sẵn tron
 | --- | --- | --- |
 | `docs/architecture/` (ảnh, `.puml`, `.dot`, `lib/`) | `KTPMUD/docs/architecture/` | Sao chép nguyên byte |
 | `docs/api/openapi.yaml` | `KTPMUD/docs/api/openapi.yaml` | Sao chép nguyên byte, không dùng bản API tự tạo |
-| `docs/SRS_v1.0.md` | `KTPMUD/output/N01-01_Phùng Tuấn Tài_20_Trần Đức Trí_65_Trần Nguyễn Phúc Bình_Tuần 6.docx` | Chuyển các bảng đặc tả và 7 BR sang Markdown, không thêm yêu cầu |
+| `docs/SRS_v1.0.md` | `KTPMUD/output/BaoCao_Tuan6.docx (đã ẩn danh)` | Chuyển các bảng đặc tả và 7 BR sang Markdown, không thêm yêu cầu |
 | `docs/RTM.md` | Bảng 20–22 trong cùng báo cáo tuần 6 | Chuyển nguyên bảng sang Markdown |
 | Mã ứng dụng, package và test ban đầu | `KTPMUD/antam-v1`, commit `bde568e` | Giữ nguyên bản V1.0 trước đợt đóng gói |
 
